@@ -35,6 +35,13 @@ New shortlist presented (waiting on user pick):
 4. Best Marketplace published app: published or submitted for listing (give the listing link or the review ticket)
 
 ## Build progress
-- [x] Engine: src/engine/trace.js (gap rules), report.js (Confluence audit report), fixtures.js (insulin-pump demo). 10 tests pass (`npm test`).
-- [ ] Data layer (Jira/Confluence fetch) · resolvers · UI Kit project page + issue panel · Rovo agent/actions · MCP · TWG · manifest · README · seed script
+- [x] Engine: src/engine/trace.js (9 gap rules), report.js (Confluence audit report), fixtures.js (insulin-pump demo). 11 tests pass (`npm test`). `npm run preview` prints the sample matrix.
+- [x] Data layer src/data/atlassian.js (Confluence CQL for REQ pages, Jira /rest/api/3/search/jql, development[] JQL for code, TWG GraphQL via requestTeamworkGraph: jiraWorkItemLinkedExternalPullRequests/Deployments, confluencePageContributors)
+- [x] src/service.js (shared use cases, kvs config per project), src/index.js (resolver + 5 action handlers)
+- [x] UI Kit: src/frontend/index.jsx (project page: setup, summary + donut, matrix, gaps + Create fix task, Publish report, sample-data preview), issuePanel.jsx
+- [x] manifest.yml: jira:projectPage, jira:issuePanel, rovo:agent (TraceLine Auditor), rovo:skill (skills/audit-readiness), rovo:mcp, 5 actions. nodejs24.x. Passes offline `forge lint` schema check (full lint needs login).
+- [x] README.md with deploy steps + 3-min demo script. Local git repo, 1 commit (not pushed anywhere yet).
+- [ ] NEXT: user deploys on own machine (forge login/register/deploy/install), real-site test, demo seed script (create sample REQ pages + issues on the site), demo video, Devpost write-up, Marketplace submission, push to GitHub.
+- Reference used for rovo:mcp/TWG syntax: github.com/rhtlemfwkd-tech/ops-context-mcp and github.com/atlassian/forge-skills.
+- Unverified until deployed: rovo:mcp + TWG are Preview/EAP; TWG GraphQL field names; icon `resource:static;icon.svg` syntax.
 - NOTE: Atlassian hosts are blocked in the cloud session, so deploy/test with the forge CLI on the user's machine.
