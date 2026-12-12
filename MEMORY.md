@@ -50,3 +50,6 @@ New shortlist presented (waiting on user pick):
 - Cloud session cannot create repos (403). User's GitHub login: legend1-0. Plan: user creates an EMPTY repo `legend1-0/traceline` on github.com, then Claude attaches it (add_repo, push access) and pushes `main`.
 - A zip backup (traceline-backup.zip) was sent to the user.
 - DONE: code pushed to https://github.com/legend1-0/traceline (branch main). THIS REPO IS THE SOURCE OF TRUTH: in a new chat, clone it and read MEMORY.md first. Push after every work session.
+
+## Atlassian account (2026-12-12)
+- User already has an Atlassian account (from Loom). Told them: reuse it; create a free developer site (Jira + Confluence) at go.atlassian.com/cloud-dev; create an API token for `forge login`.
