@@ -87,10 +87,7 @@ modules:
       name: Get traceability matrix
       function: getTraceMatrix
       actionVerb: GET
-      description: >
-        Returns the full traceability matrix for a Jira project: each requirement (Confluence) with its approval,
-        implementing work items, code evidence, verification tests, releases and status, plus a summary with
-        coverage percentage and whether the project is audit ready.
+      description: 'Returns the traceability matrix for a Jira project: each Confluence requirement with its approval, work items, code, tests, releases and status, plus coverage % and whether the project is audit ready.'
       inputs:
         projectKey:
           title: Jira project key
@@ -102,10 +99,7 @@ modules:
       name: Find traceability gaps
       function: findGaps
       actionVerb: GET
-      description: >
-        Lists traceability gaps that would fail an audit, most severe first: requirements not implemented or not
-        approved, work without tests or code, failed or never-run tests, requirements edited after they were
-        verified, untraced finished work, and work released with gaps.
+      description: 'Lists traceability gaps that would fail an audit, most severe first: unimplemented or unapproved requirements, work without tests or code, failed tests, requirements changed after testing.'
       inputs:
         projectKey:
           title: Jira project key
@@ -122,9 +116,7 @@ modules:
       name: Trace a work item
       function: traceWorkItem
       actionVerb: GET
-      description: >
-        Traces one Jira work item up to the requirement it fulfils and down to its tests, release and Teamwork Graph
-        evidence (linked pull requests, deployments, requirement authors), and lists its gaps.
+      description: 'Traces one Jira work item up to its requirement and down to its tests and release, with Teamwork Graph evidence (pull requests, deployments, authors), and lists its gaps.'
       inputs:
         issueKey:
           title: Work item key
@@ -136,9 +128,7 @@ modules:
       name: Publish audit report
       function: publishReport
       actionVerb: CREATE
-      description: >
-        Creates a dated audit report page in the project's Confluence requirements space with the summary,
-        the full traceability matrix and all open gaps. Returns the page link.
+      description: 'Creates a dated audit report page in the project''s Confluence requirements space with the summary, traceability matrix and open gaps. Returns the page link.'
       inputs:
         projectKey:
           title: Jira project key
@@ -150,9 +140,7 @@ modules:
       name: Create task for a gap
       function: createGapTask
       actionVerb: CREATE
-      description: >
-        Creates a Jira task labelled traceline-gap to track closing one traceability gap, linked to the affected
-        work item.
+      description: 'Creates a Jira task labelled traceline-gap to track closing one traceability gap, linked to the affected work item.'
       inputs:
         projectKey:
           title: Jira project key

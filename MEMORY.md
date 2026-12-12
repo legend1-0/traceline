@@ -57,3 +57,4 @@ New shortlist presented (waiting on user pick):
 - 2026-12-12 first deploy (user is on Windows PowerShell, C:\Users\USER\traceline, Forge CLI 14.2): lint error "app should NOT have additional property 'rovo'" -> removed the optional app.rovo block. Told user to upgrade the CLI to 16.x.
 - Forge CLI 16.1 needs Node ^22.23.4 / ^24.22.1. User had Node 22.22.1 on Windows, so told them to install Node 24 LTS, reopen PowerShell, then reinstall the CLI.
 - User's PC has NVM for Windows (C:\nvm4w, Node 22.22.1, first in PATH) plus Node 26.15 in Program Files. Fix: admin PowerShell `nvm install 24` + `nvm use 24`, then reinstall @forge/cli (nvm keeps global packages per version).
+- Deploy #2 lint errors: action descriptions >255 chars (Forge limit) -> shortened to <=200 and quoted (colons need quotes in YAML). Keep ALL manifest descriptions <255.
