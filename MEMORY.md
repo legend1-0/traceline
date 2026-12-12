@@ -45,3 +45,7 @@ New shortlist presented (waiting on user pick):
 - Reference used for rovo:mcp/TWG syntax: github.com/rhtlemfwkd-tech/ops-context-mcp and github.com/atlassian/forge-skills.
 - Unverified until deployed: rovo:mcp + TWG are Preview/EAP; TWG GraphQL field names; icon `resource:static;icon.svg` syntax.
 - NOTE: Atlassian hosts are blocked in the cloud session, so deploy/test with the forge CLI on the user's machine.
+
+## GitHub (2026-12-12)
+- Cloud session cannot create repos (403). User's GitHub login: legend1-0. Plan: user creates an EMPTY repo `legend1-0/traceline` on github.com, then Claude attaches it (add_repo, push access) and pushes `main`.
+- A zip backup (traceline-backup.zip) was sent to the user.
