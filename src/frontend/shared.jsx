@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lozenge, Link, Text } from '@forge/react';
+import { Lozenge, Link, Text, SectionMessage } from '@forge/react';
 
 export const STATUS_LOZENGE = {
   complete: { appearance: 'success', text: 'Complete' },
@@ -29,3 +29,27 @@ export const MaybeLink = ({ href, children }) =>
 export const codeText = (hasCode) => (hasCode === true ? '✓ linked' : hasCode === false ? '✗ none' : '? unknown');
 
 export const testText = (t) => `${t.key} ${t.result === 'passed' ? '✓' : t.result === 'failed' ? '✗' : '…'}`;
+
+/** Shows render errors on screen instead of a blank page. */
+export class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error, info) {
+    console.error('TraceLine render error', error, info?.componentStack);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <SectionMessage appearance="error" title={this.props.title || 'Something went wrong while drawing this view'}>
+          <Text>{String(this.state.error?.message || this.state.error)}</Text>
+        </SectionMessage>
+      );
+    }
+    return this.props.children;
+  }
+}

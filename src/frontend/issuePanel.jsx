@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Box, Heading, Inline, SectionMessage, Spinner, Stack, Strong, Text, Button } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { StatusLozenge, SeverityLozenge, MaybeLink, testText } from './shared';
+import { StatusLozenge, SeverityLozenge, MaybeLink, testText, ErrorBoundary } from './shared';
 
 const Panel = () => {
   const [state, setState] = useState({ loading: true });
@@ -84,6 +84,8 @@ const Panel = () => {
 
 ForgeReconciler.render(
   <React.StrictMode>
-    <Panel />
+    <ErrorBoundary>
+      <Panel />
+    </ErrorBoundary>
   </React.StrictMode>
 );

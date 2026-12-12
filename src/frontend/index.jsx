@@ -26,7 +26,7 @@ import ForgeReconciler, {
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { StatusLozenge, SeverityLozenge, MaybeLink, codeText, testText } from './shared';
+import { StatusLozenge, SeverityLozenge, MaybeLink, codeText, testText, ErrorBoundary } from './shared';
 
 const card = xcss({
   padding: 'space.200',
@@ -122,11 +122,15 @@ const Summary = ({ summary }) => {
             <Strong>{summary.complete}</Strong> of {summary.requirements} requirements fully traced ({summary.coverage}%)
           </Text>
           <ProgressBar value={summary.coverage / 100} appearance={summary.auditReady ? 'success' : 'default'} />
-          <Text>Untraced finished work: <Badge appearance={summary.orphanStories ? 'important' : 'default'}>{summary.orphanStories}</Badge></Text>
+          <Inline space="space.100" alignBlock="center">
+            <Text>Untraced finished work:</Text>
+            <Badge appearance={summary.orphanStories ? 'important' : 'default'}>{summary.orphanStories}</Badge>
+          </Inline>
         </Stack>
       </Box>
       {donut.length > 0 && (
         <Box xcss={card}>
+          <ErrorBoundary title="Chart unavailable">
           <DonutChart
             title="Open gaps by severity"
             data={donut}
@@ -136,6 +140,7 @@ const Summary = ({ summary }) => {
             width={320}
             height={220}
           />
+          </ErrorBoundary>
         </Box>
       )}
     </Inline>
@@ -381,10 +386,10 @@ const App = () => {
           <Tab>{`Gaps (${trace.gaps.length})`}</Tab>
         </TabList>
         <TabPanel>
-          <Box padding="space.200"><Matrix rows={trace.rows} /></Box>
+          <Box padding="space.200"><ErrorBoundary><Matrix rows={trace.rows} /></ErrorBoundary></Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200"><Gaps gaps={trace.gaps} demo={demo} projectKey={projectKey} /></Box>
+          <Box padding="space.200"><ErrorBoundary><Gaps gaps={trace.gaps} demo={demo} projectKey={projectKey} /></ErrorBoundary></Box>
         </TabPanel>
       </Tabs>
     </Stack>
@@ -393,6 +398,8 @@ const App = () => {
 
 ForgeReconciler.render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>
 );
