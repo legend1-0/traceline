@@ -60,3 +60,5 @@ New shortlist presented (waiting on user pick):
 - Deploy #2 lint errors: action descriptions >255 chars (Forge limit) -> shortened to <=200 and quoted (colons need quotes in YAML). Keep ALL manifest descriptions <255.
 - ✅ 2026-12-12: DEPLOYED and installed in Jira on traceline-jacob.atlassian.net (development env). The site is a regular free site, not a Forge "demo site", so it shows a harmless warning. Next: `forge install -p Confluence -s traceline-jacob.atlassian.net -e development`, then test the project page.
 - User's app id lives only in their local manifest (not committed yet). Ask them to commit and push it.
+- In Jira's new nav ("spaces"), the jira:projectPage did NOT show in the space tabs or the More menu. Added a jira:globalPage (sidebar Apps > TraceLine) with a space picker. Resolvers now take projectKey from the payload when there's no project context. New resolver: listProjects.
+- User's local update flow (keeps their app id): `git stash`, `git pull`, `git stash pop`, then `forge deploy`.

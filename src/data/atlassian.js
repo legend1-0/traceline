@@ -116,6 +116,12 @@ async function keysWithCode(projectKey) {
   }
 }
 
+export async function fetchProjects() {
+  const res = await api.asUser().requestJira(route`/rest/api/3/project/search?maxResults=100&orderBy=name`);
+  const data = await json(res, 'Jira project list');
+  return (data.values || []).map((p) => ({ key: p.key, name: p.name }));
+}
+
 export async function fetchWorkItems(projectKey, config, siteUrl = '') {
   const fields = ['summary', 'status', 'issuetype', 'labels', 'issuelinks', 'fixVersions', 'resolutiondate', 'updated'];
   const [issues, codeKeys] = await Promise.all([

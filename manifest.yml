@@ -9,6 +9,16 @@ modules:
       title: TraceLine
       icon: resource:static;icon.svg
 
+  # Always reachable from Jira's sidebar: Apps > TraceLine (has its own space picker)
+  jira:globalPage:
+    - key: traceline-global-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TraceLine
+      icon: resource:static;icon.svg
+
   jira:issuePanel:
     - key: traceline-issue-panel
       resource: panel

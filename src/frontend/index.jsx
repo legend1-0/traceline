@@ -21,6 +21,8 @@ import ForgeReconciler, {
   Tabs,
   Text,
   Textfield,
+  Select,
+  useProductContext,
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -36,7 +38,7 @@ const card = xcss({
 
 // ---------- Setup ----------
 
-const Setup = ({ initial, onSaved, onDemo }) => {
+const Setup = ({ projectKey, initial, onSaved, onDemo }) => {
   const [form, setForm] = useState({
     spaceKey: initial?.spaceKey || '',
     requirementLabel: initial?.requirementLabel || 'requirement',
@@ -52,7 +54,7 @@ const Setup = ({ initial, onSaved, onDemo }) => {
     setSaving(true);
     setError(null);
     try {
-      await invoke('saveConfig', { ...form, failedStatuses: form.failedStatuses.split(',') });
+      await invoke('saveConfig', { ...form, projectKey, failedStatuses: form.failedStatuses.split(',') });
       onSaved();
     } catch (e) {
       setError(e.message);
@@ -63,7 +65,7 @@ const Setup = ({ initial, onSaved, onDemo }) => {
 
   return (
     <Stack space="space.200">
-      <Heading as="h2">Set up TraceLine</Heading>
+      <Heading as="h2">{`Set up TraceLine for ${projectKey}`}</Heading>
       <Text>
         TraceLine links each requirement in Confluence to the Jira work that built it, the code, the tests and the release.
         Tell it where your requirements live.
@@ -181,7 +183,7 @@ const Matrix = ({ rows }) => {
 
 // ---------- Gaps ----------
 
-const Gaps = ({ gaps, demo }) => {
+const Gaps = ({ gaps, demo, projectKey }) => {
   const [created, setCreated] = useState({});
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -190,7 +192,7 @@ const Gaps = ({ gaps, demo }) => {
     setBusy(i);
     setError(null);
     try {
-      const r = await invoke('createGapTask', g);
+      const r = await invoke('createGapTask', { ...g, projectKey });
       setCreated({ ...created, [i]: r.key });
     } catch (e) {
       setError(e.message);
@@ -228,27 +230,71 @@ const Gaps = ({ gaps, demo }) => {
   );
 };
 
+// ---------- Project picker (global Apps page has no project context) ----------
+
+const ProjectPicker = ({ onPick, onDemo }) => {
+  const [projects, setProjects] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    invoke('listProjects').then(setProjects).catch((e) => setError(e.message));
+  }, []);
+  return (
+    <Stack space="space.200">
+      <Heading as="h2">TraceLine · Audit-ready traceability</Heading>
+      <Text>Pick the Jira space (project) to check, or preview TraceLine with a sample insulin-pump project.</Text>
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      <Box xcss={card}>
+        <Stack space="space.150">
+          <Label labelFor="project">Jira space</Label>
+          {projects ? (
+            <Select
+              inputId="project"
+              placeholder="Choose a space"
+              options={projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }))}
+              onChange={(opt) => opt && onPick(opt.value)}
+            />
+          ) : (
+            !error && <Spinner label="Loading spaces" />
+          )}
+          <Inline>
+            <Button onClick={onDemo}>Preview with sample data</Button>
+          </Inline>
+        </Stack>
+      </Box>
+    </Stack>
+  );
+};
+
 // ---------- App ----------
 
 const App = () => {
+  const context = useProductContext();
+  const contextProject = context?.extension?.project?.key;
+  const [picked, setPicked] = useState(null);
+  const projectKey = contextProject || picked;
   const [state, setState] = useState({ loading: true });
   const [demo, setDemo] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const [report, setReport] = useState(null);
 
-  const load = useCallback(async (demoMode = demo) => {
+  const load = useCallback(async (demoMode = demo, key = projectKey) => {
+    if (!demoMode && !key) {
+      setState({ loading: false, needsProject: true });
+      return;
+    }
     setState({ loading: true });
     try {
-      const data = await invoke('getTrace', { demo: demoMode });
+      const data = await invoke('getTrace', { demo: demoMode, projectKey: key });
       setState({ loading: false, ...data });
     } catch (e) {
       setState({ loading: false, error: e.message });
     }
-  }, [demo]);
+  }, [demo, projectKey]);
 
+  // Wait for the product context, then load (project page) or show the picker (Apps page).
   useEffect(() => {
-    load(false);
-  }, []);
+    if (context) load(false, contextProject);
+  }, [context]);
 
   const startDemo = () => {
     setDemo(true);
@@ -259,14 +305,25 @@ const App = () => {
   const publish = async () => {
     setReport({ busy: true });
     try {
-      const r = await invoke('publishReport');
+      const r = await invoke('publishReport', { projectKey });
       setReport({ url: r.url });
     } catch (e) {
       setReport({ error: e.message });
     }
   };
 
-  if (state.loading) return <Spinner label="Building traceability matrix" />;
+  if (!context || state.loading) return <Spinner label="Building traceability matrix" />;
+  if (state.needsProject && !demo) {
+    return (
+      <ProjectPicker
+        onPick={(key) => {
+          setPicked(key);
+          load(false, key);
+        }}
+        onDemo={startDemo}
+      />
+    );
+  }
   if (state.error) {
     return (
       <SectionMessage appearance="error" title="Could not build the trace">
@@ -278,6 +335,7 @@ const App = () => {
   if (state.needsSetup || showSetup) {
     return (
       <Setup
+        projectKey={projectKey}
         initial={state.config}
         onSaved={() => {
           setShowSetup(false);
@@ -293,13 +351,16 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Inline spread="space-between" alignBlock="center">
-        <Heading as="h2">TraceLine · Audit readiness</Heading>
+        <Heading as="h2">{`TraceLine · Audit readiness${demo ? ' (sample)' : ` · ${projectKey}`}`}</Heading>
         <ButtonGroup>
           <Button onClick={() => load()}>Refresh</Button>
           {demo ? (
             <Button onClick={() => { setDemo(false); load(false); }}>Exit sample data</Button>
           ) : (
             <Button onClick={() => setShowSetup(true)}>Settings</Button>
+          )}
+          {!contextProject && !demo && (
+            <Button onClick={() => { setPicked(null); setState({ loading: false, needsProject: true }); }}>Change space</Button>
           )}
           <Button appearance="primary" onClick={publish} isDisabled={demo || report?.busy}>
             {report?.busy ? 'Publishing…' : 'Publish audit report'}
@@ -323,7 +384,7 @@ const App = () => {
           <Box padding="space.200"><Matrix rows={trace.rows} /></Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200"><Gaps gaps={trace.gaps} demo={demo} /></Box>
+          <Box padding="space.200"><Gaps gaps={trace.gaps} demo={demo} projectKey={projectKey} /></Box>
         </TabPanel>
       </Tabs>
     </Stack>

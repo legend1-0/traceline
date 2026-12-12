@@ -13,36 +13,42 @@ import {
   saveConfig,
   compactTrace,
   normaliseProjectKey,
+  listProjects,
 } from './service.js';
 
 // ---------- UI resolver ----------
 
 const resolver = new Resolver();
 const ext = (context) => context?.extension || {};
-const projectOf = (context) => ext(context).project?.key;
+// Project page: key comes from the context. Global page: the UI sends the chosen key in the payload.
+const projectOf = (context, payload) => ext(context).project?.key || payload?.projectKey;
 
 resolver.define('getTrace', async ({ payload, context }) => {
-  const result = await loadTrace(payload?.projectKey || projectOf(context), {
+  const result = await loadTrace(projectOf(context, payload), {
     siteUrl: context.siteUrl,
     demoMode: !!payload?.demo,
   });
   return result.trace ? { ...result, requirements: undefined } : result;
 });
 
-resolver.define('getConfig', async ({ context }) => getConfig(projectOf(context)));
+resolver.define('getConfig', async ({ payload, context }) => getConfig(projectOf(context, payload)));
 
-resolver.define('saveConfig', async ({ payload, context }) => saveConfig(projectOf(context), payload || {}));
+resolver.define('saveConfig', async ({ payload, context }) => saveConfig(projectOf(context, payload), payload || {}));
 
 resolver.define('traceIssue', async ({ context }) => {
   const { issue } = ext(context);
   return traceWorkItem(issue.key, { siteUrl: context.siteUrl, cloudId: context.cloudId, issueId: issue.id });
 });
 
-resolver.define('publishReport', async ({ context }) => publishReport(projectOf(context), { siteUrl: context.siteUrl }));
+resolver.define('publishReport', async ({ payload, context }) =>
+  publishReport(projectOf(context, payload), { siteUrl: context.siteUrl })
+);
 
 resolver.define('createGapTask', async ({ payload, context }) =>
-  createTaskForGap({ projectKey: projectOf(context), gapType: payload.type, refs: payload.refs, detail: payload.detail })
+  createTaskForGap({ projectKey: projectOf(context, payload), gapType: payload.type, refs: payload.refs, detail: payload.detail })
 );
+
+resolver.define('listProjects', async () => listProjects());
 
 export const handler = resolver.getDefinitions();
 

@@ -14,7 +14,10 @@ import {
   getSpaceId,
   createGapTask,
   teamworkGraphEvidence,
+  fetchProjects,
 } from './data/atlassian.js';
+
+export const listProjects = () => fetchProjects();
 
 const PROJECT_KEY_RE = /^[A-Z][A-Z0-9_]{0,19}$/;
 const SPACE_KEY_RE = /^[A-Za-z0-9~_-]{1,255}$/;
