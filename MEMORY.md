@@ -55,3 +55,4 @@ New shortlist presented (waiting on user pick):
 - User already has an Atlassian account (from Loom). Told them: reuse it; create a free developer site (Jira + Confluence) at go.atlassian.com/cloud-dev; create an API token for `forge login`.
 - Dev site name: probably `traceline-jacob.atlassian.net` (user said "-jacob"; confirm the full address).
 - 2026-12-12 first deploy (user is on Windows PowerShell, C:\Users\USER\traceline, Forge CLI 14.2): lint error "app should NOT have additional property 'rovo'" -> removed the optional app.rovo block. Told user to upgrade the CLI to 16.x.
+- Forge CLI 16.1 needs Node ^22.23.4 / ^24.22.1. User had Node 22.22.1 on Windows, so told them to install Node 24 LTS, reopen PowerShell, then reinstall the CLI.
