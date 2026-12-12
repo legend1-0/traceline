@@ -223,13 +223,4 @@ app:
       required: true
     confluence:
       required: false
-  rovo:
-    tag: traceline
-    description: Audit-ready traceability from requirement to release for regulated teams
-    keywords:
-      - traceability
-      - audit
-      - compliance
-      - requirements
-      - mcp
   id: ari:cloud:ecosystem::app/REPLACE-ME-run-forge-register
