@@ -53,3 +53,4 @@ New shortlist presented (waiting on user pick):
 
 ## Atlassian account (2026-12-12)
 - User already has an Atlassian account (from Loom). Told them: reuse it; create a free developer site (Jira + Confluence) at go.atlassian.com/cloud-dev; create an API token for `forge login`.
+- Dev site name: probably `traceline-jacob.atlassian.net` (user said "-jacob"; confirm the full address).
