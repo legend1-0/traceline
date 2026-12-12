@@ -49,3 +49,4 @@ New shortlist presented (waiting on user pick):
 ## GitHub (2026-12-12)
 - Cloud session cannot create repos (403). User's GitHub login: legend1-0. Plan: user creates an EMPTY repo `legend1-0/traceline` on github.com, then Claude attaches it (add_repo, push access) and pushes `main`.
 - A zip backup (traceline-backup.zip) was sent to the user.
+- DONE: code pushed to https://github.com/legend1-0/traceline (branch main). THIS REPO IS THE SOURCE OF TRUTH: in a new chat, clone it and read MEMORY.md first. Push after every work session.
