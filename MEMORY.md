@@ -62,3 +62,4 @@ New shortlist presented (waiting on user pick):
 - User's app id lives only in their local manifest (not committed yet). Ask them to commit and push it.
 - In Jira's new nav ("spaces"), the jira:projectPage did NOT show in the space tabs or the More menu. Added a jira:globalPage (sidebar Apps > TraceLine) with a space picker. Resolvers now take projectKey from the payload when there's no project context. New resolver: listProjects.
 - User's local update flow (keeps their app id): `git stash`, `git pull`, `git stash pop`, then `forge deploy`.
+- ✅ Apps > TraceLine page renders on the site. Bug: "out_namespaceObject is not a constructor", caused by `"type": "module"` in package.json breaking webpack's default-import interop for the CJS @forge/* packages. Removed it (NEVER add it back). Node 22+ still runs the ESM tests via syntax detection.

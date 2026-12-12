@@ -2,7 +2,6 @@
   "name": "traceline",
   "version": "0.1.0",
   "description": "TraceLine: audit-ready traceability for regulated teams (Atlassian Forge app, Codegeist 2026)",
-  "type": "module",
   "private": true,
   "scripts": {
     "test": "node --test \"src/**/*.test.js\"",
