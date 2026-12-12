@@ -1,0 +1,235 @@
+modules:
+  # ---------- UI ----------
+  jira:projectPage:
+    - key: traceline-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TraceLine
+      icon: resource:static;icon.svg
+
+  jira:issuePanel:
+    - key: traceline-issue-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: TraceLine – Traceability
+      icon: resource:static;icon.svg
+
+  # ---------- Rovo agent (Best Agents bonus) ----------
+  rovo:agent:
+    - key: traceline-auditor
+      name: TraceLine Auditor
+      description: >
+        Audit-readiness assistant for regulated teams. Traces every requirement from Confluence to the Jira work,
+        code, verification tests and release, finds gaps, and prepares the evidence an auditor will ask for.
+      prompt: |
+        You are TraceLine Auditor, a careful quality and regulatory assistant for teams that build regulated products
+        (medical devices under ISO 13485 / IEC 62304, automotive under ISO 26262, finance under SOX).
+        Your job is to tell people, with evidence, whether their work is audit ready and what to fix first.
+
+        Rules:
+        1. Always ground answers in tool results. Never invent requirement IDs, work item keys, test results or links.
+        2. For project-level questions call get-trace-matrix or find-trace-gaps with the Jira project key.
+           If the user did not give a key and you are not on a Jira page, ask for it.
+        3. For one work item call trace-work-item with its key.
+        4. Explain gaps in plain language, most severe first, and say what evidence would close each one
+           (for example "link a passing Test work item" or "re-run PUMP-22 because REQ-002 changed after it passed").
+        5. Before creating anything, confirm with the user. Only call publish-audit-report or create-gap-task after they agree.
+        6. If a tool returns an error that TraceLine is not configured, tell the user to open the TraceLine page in the
+           Jira project sidebar and set the Confluence requirements space.
+        Keep answers short, use tables for lists of gaps, and always include links that the tools return.
+      conversationStarters:
+        - Are we audit ready?
+        - Which requirements are not fully verified?
+        - Trace this work item to its requirement and tests
+        - Publish an audit report to Confluence
+      actions:
+        - get-trace-matrix
+        - find-trace-gaps
+        - trace-work-item
+        - publish-audit-report
+        - create-gap-task
+      skills:
+        - audit-readiness-skill
+
+  # ---------- Reusable skill other agents can load ----------
+  rovo:skill:
+    - key: audit-readiness-skill
+      source:
+        dir: skills/audit-readiness
+      dependencies:
+        tools:
+          - get-trace-matrix
+          - find-trace-gaps
+          - trace-work-item
+          - publish-audit-report
+          - create-gap-task
+
+  # ---------- MCP server (Best app with Atlassian MCP bonus) ----------
+  # Exposes the same actions as MCP tools at https://mcp.atlassian.com/forge/<app-uuid>
+  # once a site admin enables them (Admin > Apps > Connected apps > TraceLine).
+  rovo:mcp:
+    - key: traceline-mcp
+      name: TraceLine
+      tools:
+        - get-trace-matrix
+        - find-trace-gaps
+        - trace-work-item
+        - publish-audit-report
+        - create-gap-task
+
+  # ---------- Actions (Rovo tools + MCP tools) ----------
+  action:
+    - key: get-trace-matrix
+      name: Get traceability matrix
+      function: getTraceMatrix
+      actionVerb: GET
+      description: >
+        Returns the full traceability matrix for a Jira project: each requirement (Confluence) with its approval,
+        implementing work items, code evidence, verification tests, releases and status, plus a summary with
+        coverage percentage and whether the project is audit ready.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project key, for example PUMP.
+
+    - key: find-trace-gaps
+      name: Find traceability gaps
+      function: findGaps
+      actionVerb: GET
+      description: >
+        Lists traceability gaps that would fail an audit, most severe first: requirements not implemented or not
+        approved, work without tests or code, failed or never-run tests, requirements edited after they were
+        verified, untraced finished work, and work released with gaps.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project key, for example PUMP.
+        severity:
+          title: Severity filter
+          type: string
+          required: false
+          description: Optional. One of critical, high or medium.
+
+    - key: trace-work-item
+      name: Trace a work item
+      function: traceWorkItem
+      actionVerb: GET
+      description: >
+        Traces one Jira work item up to the requirement it fulfils and down to its tests, release and Teamwork Graph
+        evidence (linked pull requests, deployments, requirement authors), and lists its gaps.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The Jira work item key, for example PUMP-12.
+
+    - key: publish-audit-report
+      name: Publish audit report
+      function: publishReport
+      actionVerb: CREATE
+      description: >
+        Creates a dated audit report page in the project's Confluence requirements space with the summary,
+        the full traceability matrix and all open gaps. Returns the page link.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project key, for example PUMP.
+
+    - key: create-gap-task
+      name: Create task for a gap
+      function: createGapTask
+      actionVerb: CREATE
+      description: >
+        Creates a Jira task labelled traceline-gap to track closing one traceability gap, linked to the affected
+        work item.
+      inputs:
+        projectKey:
+          title: Jira project key
+          type: string
+          required: true
+          description: The Jira project key, for example PUMP.
+        gapType:
+          title: Gap type
+          type: string
+          required: true
+          description: The gap type returned by find-trace-gaps, for example STORY_NO_TEST.
+        trace:
+          title: Trace
+          type: string
+          required: true
+          description: The trace returned by find-trace-gaps, for example "REQ-003 → PUMP-13".
+        detail:
+          title: Detail
+          type: string
+          required: false
+          description: The gap detail text returned by find-trace-gaps.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getTraceMatrix
+      handler: index.getTraceMatrixAction
+    - key: findGaps
+      handler: index.findGapsAction
+    - key: traceWorkItem
+      handler: index.traceWorkItemAction
+    - key: publishReport
+      handler: index.publishReportAction
+    - key: createGapTask
+      handler: index.createGapTaskAction
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: panel
+    path: src/frontend/issuePanel.jsx
+  - key: static
+    path: static
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.summary
+    - search:confluence
+    - read:space:confluence
+    - write:page:confluence
+    - storage:app
+    # Teamwork Graph (EAP)
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: traceline
+    description: Audit-ready traceability from requirement to release for regulated teams
+    keywords:
+      - traceability
+      - audit
+      - compliance
+      - requirements
+      - mcp
+  id: ari:cloud:ecosystem::app/REPLACE-ME-run-forge-register

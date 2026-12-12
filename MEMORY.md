@@ -1,0 +1,40 @@
+# Codegeist 2026 – project memory (read this first in a new chat)
+
+## Hackathon facts (from Devpost/aggregators; launchpanda.dev was blocked by network)
+- Atlassian Codegeist 2026: "Build with context. Ship with confidence." – https://codegeist2026.devpost.com/
+- Build a Forge app using Teamwork Graph context; must integrate ≥1 of Jira, Confluence, JSM, Bitbucket, Teamwork Graph, Rovo.
+- $120K pool; 1st place per category (3 categories) US$15,000 + Team '27 tickets. Possibly "Best App with Atlassian MCP" bonus.
+- No Forge LLM credits provided. Free entry.
+- Deadline: ~22 Dec 2026 12:00 PM PT (verify on Devpost).
+
+## Status log
+- 2026-12-12: Read brief, proposed 4 ideas. USER CHOSE: **Release Risk Radar**.
+
+## Chosen idea: Release Risk Radar
+A Forge app for Bitbucket PRs and Jira releases. It pulls the linked Jira issues, past JSM incidents on the same components and related Confluence docs, then shows a risk score and a pre-merge checklist. An optional Rovo agent explains the score.
+Ideas not picked: Incident Context Pack, Decision Trail, Who Knows This?
+Next step: plan the architecture (Forge modules, scoring model, demo script), then scaffold the app.
+
+## 2026-12-12 update: user REJECTED Release Risk Radar ("just another code review")
+User wants something deeper. The 3 hackathon categories are: Apps for Software Teams, Apps for Business Teams, Apps for Specialized Industries.
+New shortlist presented (waiting on user pick):
+- Software: Déjà Vu (new bug -> finds past fix + fixer), Bus-Factor Guard (knowledge handover when someone leaves)
+- Business: Customer Echo (support/sales requests -> roadmap -> auto-tell customers when it ships), Policy Tripwire (legal/HR rules checked against new work)
+- Industries (RECOMMENDED): TraceLine, an audit-ready traceability matrix for regulated teams (medical devices, automotive, finance): requirement -> Jira -> commit -> test -> release, flags gaps before audits
+
+## 2026-12-12 correction: user actually meant CUSTOMER ECHO ("or can we add both together")
+- Started TraceLine code by mistake: src/engine/trace.js, report.js, fixtures.js (requirement->story->code->test gap engine). Its chain-tracing pattern can be reused for Customer Echo.
+- Advised: don't merge both into one app (different buyers/categories, which confuses judges). Either Customer Echo alone, or two separate submissions if the Devpost rules allow (not verified).
+- Waiting on user's decision.
+- FINAL DECISION (2026-12-12): user chose to **continue with TraceLine** (Specialized Industries). Customer Echo is parked.
+
+## Bonus prizes (user-provided, 2026-12-12), each $1,500 x 6 winners. TARGET ALL FOUR with TraceLine:
+1. Best Agents: Forge app with rovo:agent, rovo:agentConnector, or reusable rovo:skill / rovo:action modules that other agents can call as tools
+2. Best app with Atlassian MCP: Forge app exposing an MCP server
+3. Best Teamwork Graph integration: connects data INTO the graph and/or consumes the TWG API
+4. Best Marketplace published app: published or submitted for listing (give the listing link or the review ticket)
+
+## Build progress
+- [x] Engine: src/engine/trace.js (gap rules), report.js (Confluence audit report), fixtures.js (insulin-pump demo). 10 tests pass (`npm test`).
+- [ ] Data layer (Jira/Confluence fetch) · resolvers · UI Kit project page + issue panel · Rovo agent/actions · MCP · TWG · manifest · README · seed script
+- NOTE: Atlassian hosts are blocked in the cloud session, so deploy/test with the forge CLI on the user's machine.
